@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IPTCE | Iniciar Sesión</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#255bd4', /* Color de fondo general de la pantalla */
+                            card: '#1648b8', /* Azul principal de la tarjeta izquierda */
+                            circle1: '#265dd6', /* Círculo claro */
+                            circle2: '#1b4ec3', /* Círculo medio */
+                            input: '#f4f7fe', /* Fondo gris de los inputs */
+                            btn: '#1e3a8a' /* Azul oscuro del botón */
+                        }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            background-color: theme('colors.brand.bg'); 
+            overflow-x: hidden; 
+        }
+        /* Ocultar el "ojo" nativo de los navegadores para poner el nuestro */
+        input::-ms-reveal, input::-ms-clear { display: none; }
+        
+        #preloader { transition: opacity 0.5s ease, visibility 0.5s; }
+    </style>
+</head>
+<body class="antialiased font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div id="preloader" class="fixed inset-0 z-[100] bg-[#1e3a8a] flex items-center justify-center">
+        <div class="flex flex-col items-center">
+            <div class="w-16 h-16 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+            <p class="mt-4 text-white font-bold tracking-[0.3em] text-sm">IPTCE SYSTEM</p>
+        </div>
+    </div>
+
+    <div id="login-screen" class="hidden w-full max-w-4xl scale-95 opacity-0 transition-all duration-500">
+        
+        <div class="flex flex-col md:flex-row bg-white rounded-[2rem] shadow-2xl overflow-hidden min-h-[500px] md:min-h-[550px] relative">
+            
+            <div class="relative w-full md:w-[45%] bg-brand-card p-10 md:p-12 flex flex-col justify-center overflow-hidden">
+                <div class="absolute -top-24 -left-12 w-72 h-72 bg-brand-circle1 rounded-full opacity-90"></div>
+                <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-brand-circle2 rounded-full opacity-90"></div>
+                <div class="absolute bottom-4 -right-20 w-48 h-48 bg-brand-circle1 rounded-full opacity-90 shadow-inner"></div>
+                
+                <div class="relative z-10 mt-8 md:mt-0">
+                    <h2 class="text-white/80 text-xs font-bold tracking-[0.2em] uppercase mb-2">Welcome</h2>
+                    <h1 class="text-white text-3xl md:text-4xl font-black leading-tight mb-4 tracking-tight">Bienvenidos al<br>sistema IPTCE</h1>
+                    <p class="text-blue-100/70 text-xs leading-relaxed max-w-[250px]">
+                        Plataforma centralizada. Ingrese sus credenciales de seguridad para acceder a su perfil y herramientas correspondientes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-full md:w-[55%] p-8 md:p-14 flex flex-col justify-center relative bg-white">
+                
+                <div class="absolute -bottom-16 -right-16 w-48 h-48 bg-brand-bg rounded-full opacity-90 hidden md:block"></div>
+
+                <div class="relative z-10 w-full max-w-sm mx-auto md:mx-0">
+                    <h2 class="text-3xl font-extrabold text-slate-800 mb-1">Iniciar Sesión</h2>
+                    <p class="text-slate-400 text-xs mb-8">Por favor, ingrese sus datos para continuar.</p>
+
+                    <form id="login-form" class="space-y-4">
+                        
+                        <div class="relative flex items-center group">
+                            <div class="absolute left-4 text-slate-400 group-focus-within:text-brand-bg transition-colors">
+                                <i class="fa-solid fa-user text-sm"></i>
+                            </div>
+                            <input type="text" id="user" required 
+                                class="w-full bg-brand-input text-slate-700 text-sm font-medium rounded-xl py-4 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-brand-bg/50 transition-all border border-transparent focus:border-brand-bg/30"
+                                placeholder="Usuario">
+                        </div>
+
+                        <div class="relative flex items-center group">
+                            <div class="absolute left-4 text-slate-400 group-focus-within:text-brand-bg transition-colors">
+                                <i class="fa-solid fa-lock text-sm"></i>
+                            </div>
+                            <input type="password" id="pass" required 
+                                class="w-full bg-brand-input text-slate-700 text-sm font-medium rounded-xl py-4 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-brand-bg/50 transition-all border border-transparent focus:border-brand-bg/30"
+                                placeholder="Contraseña">
+                            
+                            <button type="button" id="toggle-pass" class="absolute right-4 text-brand-bg hover:text-brand-btn font-bold text-xs flex items-center justify-center p-2 focus:outline-none transition-colors">
+                                <i class="fa-solid fa-eye text-base" id="eye-icon"></i>
+                            </button>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-btn hover:bg-brand-bg text-white font-bold text-sm py-4 rounded-xl shadow-lg shadow-blue-900/20 transition-all active:scale-[0.98] mt-4 tracking-wide">
+                            Iniciar sesión
+                        </button>
+                        
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            // Ya no usamos initTheme() porque el diseño de la imagen es fijo (blanco y azul), 
+            // pero mantenemos la lógica estructural.
+            setTimeout(() => {
+                document.getElementById('preloader').style.opacity = '0';
+                setTimeout(() => document.getElementById('preloader').style.visibility = 'hidden', 500);
+                checkAuth();
+            }, 1000);
+        });
+
+        function checkAuth() {
+            if (localStorage.getItem('iptce_pro_session') === 'true') {
+                const target = localStorage.getItem('iptce_access_level') || 'panel.html';
+                window.location.href = target;
+                return;
+            }
+            const screen = document.getElementById('login-screen');
+            screen.classList.remove('hidden');
+            setTimeout(() => screen.classList.remove('scale-95', 'opacity-0'), 100);
+        }
+    </script>
+
+    <script>
+        document.getElementById('toggle-pass').addEventListener('click', function() {
+            const passInput = document.getElementById('pass');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+    </script>
+</body>
+</html>

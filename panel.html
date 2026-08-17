@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IPTCE | Panel de Administrador</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            base: '#060B14',    /* Tono más profundo para sombras */
+                            bg: '#0A1326',      /* Azul marino profundo (fondo principal) */
+                            card: '#13213C',    /* Azul marino medio (tarjetas) */
+                            cardHover: '#1A2A4A', /* Hover de tarjetas */
+                            primary: '#1E3A8A', /* Azul oscuro corporativo */
+                            celeste: '#0EA5E9', /* Celeste vibrante para acentos */
+                            celesteLight: '#E0F2FE', /* Celeste muy claro */
+                            text: '#F8FAFC',    /* Texto principal (blanco suave) */
+                            muted: '#94A3B8'    /* Texto secundario (gris azulado) */
+                        }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    animation: {
+                        'gradient-x': 'gradient-x 15s ease infinite',
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 8s ease-in-out infinite 2s',
+                        'glow-pulse': 'glow-pulse 3s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        'glow-pulse': {
+                            '0%': { opacity: '0.3' },
+                            '100%': { opacity: '0.7' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            background-color: theme('colors.brand.bg'); 
+            overflow-x: hidden; 
+            color: theme('colors.brand.text');
+        }
+        
+        /* Scrollbar elegante para tema oscuro */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: theme('colors.brand.base'); }
+        ::-webkit-scrollbar-thumb { background: theme('colors.brand.primary'); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: theme('colors.brand.celeste'); }
+        
+        #preloader { transition: opacity 0.5s ease, visibility 0.5s; }
+        
+        /* Efecto de borde animado en las tarjetas (Actualizado a Celeste) */
+        .kort-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #0EA5E9, #38BDF8); /* Tonos celestes */
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .kort-card:hover::after {
+            transform: scaleX(1);
+        }
+    </style>
+</head>
+<body class="antialiased font-sans relative min-h-screen flex flex-col selection:bg-brand-celeste selection:text-white">
+
+    <!-- PRELOADER: Restaurado al original claro para transición limpia desde el login -->
+    <div id="preloader" class="fixed inset-0 z-[100] bg-[#f8fafc] flex items-center justify-center">
+        <div class="flex flex-col items-center">
+            <div class="w-12 h-12 border-4 border-blue-200 border-t-[#2563eb] rounded-full animate-spin"></div>
+            <p class="mt-4 text-slate-700 font-bold tracking-[0.2em] text-sm animate-pulse">CARGANDO SISTEMA...</p>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL DEL PANEL -->
+    <div id="main-screen" class="hidden flex-1 flex flex-col w-full scale-95 opacity-0 transition-all duration-700 ease-out">
+        
+        <!-- HEADER ANIMADO PROFESIONAL -->
+        <header class="relative bg-gradient-to-br from-[#080F1F] via-[#0D1A30] to-[#080F1F] animate-gradient-x pt-8 pb-36 px-6 lg:px-12 overflow-hidden shadow-2xl border-b border-brand-primary/30">
+            
+            <!-- Elementos Flotantes de Fondo (Tonos Celestes y Marinos) -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <div class="absolute top-10 left-[10%] w-72 h-72 bg-brand-celeste/10 rounded-full blur-[80px] animate-float-slow"></div>
+                <div class="absolute bottom-10 right-[20%] w-[500px] h-[500px] bg-brand-primary/20 rounded-full blur-[100px] animate-float-delayed"></div>
+                <!-- Malla de puntos sutil para fondo oscuro -->
+                <div class="absolute inset-0" style="background-image: radial-gradient(rgba(14,165,233,0.08) 1px, transparent 1px); background-size: 30px 30px;"></div>
+            </div>
+
+            <!-- Top Nav -->
+            <div class="relative z-10 w-full max-w-7xl mx-auto flex justify-between items-center mb-8">
+                <!-- Logo / Marca -->
+                <div class="flex items-center gap-3">
+                    <img src="iptce.png" alt="Logo IPTCE" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(14,165,233,0.4)]">
+                    <span class="text-brand-text font-bold tracking-widest text-sm uppercase">Portal IPTCE</span>
+                </div>
+
+                <!-- Controles -->
+                <div class="flex items-center gap-4">
+                    <!-- Badge de Rol -->
+                    <div class="hidden sm:flex items-center gap-2 bg-brand-primary/20 backdrop-blur-sm border border-brand-celeste/30 px-4 py-2 rounded-full">
+                        <div class="w-2 h-2 bg-brand-celeste rounded-full animate-pulse shadow-[0_0_8px_rgba(14,165,233,0.8)]"></div>
+                        <span class="text-brand-celesteLight text-xs font-semibold tracking-wider">MODO ADMINISTRADOR</span>
+                    </div>
+                    
+                    <!-- Botón Salir -->
+                    <button onclick="logout()" class="group flex items-center gap-2 bg-rose-500/10 hover:bg-rose-500 border border-rose-500/20 hover:border-rose-500 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl backdrop-blur-sm transition-all duration-300 shadow-lg shadow-black/20 hover:shadow-rose-500/30">
+                        <span class="text-rose-400 text-xs font-bold hidden sm:block group-hover:text-white transition-colors">CERRAR SESIÓN</span>
+                        <i class="fa-solid fa-right-from-bracket text-rose-400 group-hover:text-white transition-colors"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Área de Bienvenida -->
+            <div class="relative z-10 w-full max-w-7xl mx-auto">
+                <h2 id="greeting" class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-3 drop-shadow-md">...</h2>
+                <p class="text-brand-muted text-sm sm:text-base max-w-2xl font-medium leading-relaxed">
+                    Sistema centralizado de gestión académica. Seleccione un módulo a continuación para administrar la información de la institución.
+                </p>
+            </div>
+        </header>
+
+        <!-- ÁREA DE CONTENIDO (GRID DE TARJETAS) -->
+        <main class="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-12 -mt-24 pb-20 flex-1">
+            
+            <!-- Grid Optimizada para todas las pantallas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 sm:gap-6">
+                
+                <!-- KORT: Docentes -->
+                <a href="profesor.html" class="kort-card group bg-brand-card rounded-2xl p-6 sm:p-7 shadow-xl shadow-black/40 border border-brand-primary/40 hover:border-brand-celeste hover:bg-brand-cardHover flex flex-col justify-between h-48 sm:h-52 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_15px_30px_-5px_rgba(14,165,233,0.15)] relative overflow-hidden">
+                    <div class="flex justify-between items-start w-full">
+                        <div class="w-14 h-14 bg-brand-bg text-brand-celeste border border-brand-primary/30 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:bg-brand-celeste group-hover:border-brand-celeste group-hover:text-white group-hover:shadow-[0_0_20px_rgba(14,165,233,0.4)]">
+                            <i class="fa-solid fa-chalkboard-user text-2xl"></i>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-brand-bg border border-brand-primary/20 flex items-center justify-center text-brand-muted group-hover:bg-brand-celeste/20 group-hover:text-brand-celesteLight group-hover:border-brand-celeste/40 transition-all duration-300">
+                            <i class="fa-solid fa-arrow-right text-sm -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                    <div class="w-full text-left mt-4">
+                        <h3 class="font-bold text-white text-lg mb-1 tracking-tight group-hover:text-brand-celesteLight transition-colors">Docentes</h3>
+                        <p class="text-brand-muted text-xs font-medium line-clamp-2">Gestión de perfiles y asignaciones de catedráticos.</p>
+                    </div>
+                </a>
+
+                <!-- KORT: Cursos -->
+                <a href="cursos.html" class="kort-card group bg-brand-card rounded-2xl p-6 sm:p-7 shadow-xl shadow-black/40 border border-brand-primary/40 hover:border-brand-celeste hover:bg-brand-cardHover flex flex-col justify-between h-48 sm:h-52 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_15px_30px_-5px_rgba(14,165,233,0.15)] relative overflow-hidden">
+                    <div class="flex justify-between items-start w-full">
+                        <div class="w-14 h-14 bg-brand-bg text-brand-celeste border border-brand-primary/30 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:bg-brand-celeste group-hover:border-brand-celeste group-hover:text-white group-hover:shadow-[0_0_20px_rgba(14,165,233,0.4)]">
+                            <i class="fa-solid fa-book-open-reader text-2xl"></i>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-brand-bg border border-brand-primary/20 flex items-center justify-center text-brand-muted group-hover:bg-brand-celeste/20 group-hover:text-brand-celesteLight group-hover:border-brand-celeste/40 transition-all duration-300">
+                            <i class="fa-solid fa-arrow-right text-sm -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                    <div class="w-full text-left mt-4">
+                        <h3 class="font-bold text-white text-lg mb-1 tracking-tight group-hover:text-brand-celesteLight transition-colors">Cursos</h3>
+                        <p class="text-brand-muted text-xs font-medium line-clamp-2">Catálogo de materias y pensum de estudios.</p>
+                    </div>
+                </a>
+
+                <!-- KORT: Aulas -->
+                <a href="aula.html" class="kort-card group bg-brand-card rounded-2xl p-6 sm:p-7 shadow-xl shadow-black/40 border border-brand-primary/40 hover:border-brand-celeste hover:bg-brand-cardHover flex flex-col justify-between h-48 sm:h-52 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_15px_30px_-5px_rgba(14,165,233,0.15)] relative overflow-hidden">
+                    <div class="flex justify-between items-start w-full">
+                        <div class="w-14 h-14 bg-brand-bg text-brand-celeste border border-brand-primary/30 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:bg-brand-celeste group-hover:border-brand-celeste group-hover:text-white group-hover:shadow-[0_0_20px_rgba(14,165,233,0.4)]">
+                            <i class="fa-solid fa-school text-2xl"></i>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-brand-bg border border-brand-primary/20 flex items-center justify-center text-brand-muted group-hover:bg-brand-celeste/20 group-hover:text-brand-celesteLight group-hover:border-brand-celeste/40 transition-all duration-300">
+                            <i class="fa-solid fa-arrow-right text-sm -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                    <div class="w-full text-left mt-4">
+                        <h3 class="font-bold text-white text-lg mb-1 tracking-tight group-hover:text-brand-celesteLight transition-colors">Aulas / Grados</h3>
+                        <p class="text-brand-muted text-xs font-medium line-clamp-2">Organización de secciones y salones físicos.</p>
+                    </div>
+                </a>
+
+                <!-- KORT: Promedios -->
+                <a href="code.html" class="kort-card group bg-brand-card rounded-2xl p-6 sm:p-7 shadow-xl shadow-black/40 border border-brand-primary/40 hover:border-brand-celeste hover:bg-brand-cardHover flex flex-col justify-between h-48 sm:h-52 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_15px_30px_-5px_rgba(14,165,233,0.15)] relative overflow-hidden">
+                    <div class="flex justify-between items-start w-full">
+                        <div class="w-14 h-14 bg-brand-bg text-brand-celeste border border-brand-primary/30 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:bg-brand-celeste group-hover:border-brand-celeste group-hover:text-white group-hover:shadow-[0_0_20px_rgba(14,165,233,0.4)]">
+                            <i class="fa-solid fa-chart-pie text-2xl"></i>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-brand-bg border border-brand-primary/20 flex items-center justify-center text-brand-muted group-hover:bg-brand-celeste/20 group-hover:text-brand-celesteLight group-hover:border-brand-celeste/40 transition-all duration-300">
+                            <i class="fa-solid fa-arrow-right text-sm -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                    <div class="w-full text-left mt-4">
+                        <h3 class="font-bold text-white text-lg mb-1 tracking-tight group-hover:text-brand-celesteLight transition-colors">Promedios</h3>
+                        <p class="text-brand-muted text-xs font-medium line-clamp-2">Análisis estadístico y cuadros de rendimiento.</p>
+                    </div>
+                </a>
+
+                <!-- KORT: Notas / Boletas -->
+                <a href="bole.html" class="kort-card group bg-brand-card rounded-2xl p-6 sm:p-7 shadow-xl shadow-black/40 border border-brand-primary/40 hover:border-brand-celeste hover:bg-brand-cardHover flex flex-col justify-between h-48 sm:h-52 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_15px_30px_-5px_rgba(14,165,233,0.15)] relative overflow-hidden">
+                    <div class="flex justify-between items-start w-full">
+                        <div class="w-14 h-14 bg-brand-bg text-brand-celeste border border-brand-primary/30 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:bg-brand-celeste group-hover:border-brand-celeste group-hover:text-white group-hover:shadow-[0_0_20px_rgba(14,165,233,0.4)]">
+                            <i class="fa-solid fa-file-invoice text-2xl"></i>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-brand-bg border border-brand-primary/20 flex items-center justify-center text-brand-muted group-hover:bg-brand-celeste/20 group-hover:text-brand-celesteLight group-hover:border-brand-celeste/40 transition-all duration-300">
+                            <i class="fa-solid fa-arrow-right text-sm -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                    <div class="w-full text-left mt-4">
+                        <h3 class="font-bold text-white text-lg mb-1 tracking-tight group-hover:text-brand-celesteLight transition-colors">Boletas</h3>
+                        <p class="text-brand-muted text-xs font-medium line-clamp-2">Generación e impresión de boletas de calificaciones.</p>
+                    </div>
+                </a>
+                
+            </div>
+            
+        </main>
+
+        <!-- FOOTER SIMPLE Y PROFESIONAL -->
+        <footer class="w-full max-w-7xl mx-auto px-6 py-6 border-t border-brand-primary/20 mt-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p class="text-brand-muted text-xs font-semibold">
+                &copy; 2026 Colegio IPTCE. Sistema Administrativo Segurizado.
+            </p>
+            <div class="flex gap-4">
+                <span class="text-brand-muted text-xs font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check text-brand-celeste text-[10px] animate-pulse"></i> Sistema En Línea
+                </span>
+                <span class="text-brand-muted text-xs font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-server text-brand-primary text-[10px]"></i> v2.4.0
+                </span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- SCRIPTS ORIGINALES INTACTOS -->
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').style.opacity = '0';
+                setTimeout(() => document.getElementById('preloader').style.visibility = 'hidden', 500);
+                checkAuth();
+            }, 1000);
+        });
+
+        function checkAuth() {
+            // Verificar sesión real
+            if (localStorage.getItem('iptce_pro_session') !== 'true') {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Animación de entrada del panel
+            const screen = document.getElementById('main-screen');
+            screen.classList.remove('hidden');
+            setTimeout(() => {
+                screen.classList.remove('scale-95', 'opacity-0');
+                setDynamicData();
+            }, 50);
+        }
+
+        function setDynamicData() {
+            const hour = new Date().getHours();
+            let g = "Buen día";
+            if(hour >= 12 && hour < 18) g = "Buenas tardes";
+            if(hour >= 18 || hour < 5) g = "Buenas noches";
+            document.getElementById('greeting').innerText = `¡${g}, Administrador!`; // Agregado el contexto
+        }
+
+        function logout() {
+            localStorage.removeItem('iptce_pro_session');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

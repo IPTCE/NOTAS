@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consolidado Académico Multi-Grado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Librerías para PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body { 
+            background-color: #0f172a; 
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: #e2e8f0; 
+            font-family: 'Inter', sans-serif; 
+            min-height: 100vh;
+        }
+        .glass-panel { 
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(16px); 
+            border: 1px solid rgba(255,255,255,0.08); 
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        .status-dot { height: 8px; width: 8px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor;}
+        
+        /* Scrollbar personalizado y fino */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        /* Mejor control del select multiple */
+        select[multiple] { 
+            height: 180px !important; /* Más alto para mejor manejo */
+        }
+        select option { padding: 8px; border-radius: 4px; margin-bottom: 2px; }
+        select option:checked { background-color: #3b82f6; color: white; font-weight: 600; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 flex flex-col md:flex-row justify-between items-center gap-4 glass-panel p-6 rounded-2xl">
+            <div class="flex items-center gap-4">
+                <div class="bg-blue-600/20 p-3 rounded-lg text-blue-400">
+                    <i class="fas fa-chart-line text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Ranking General</h1>
+                    <p class="text-slate-400 text-sm font-medium">Consolidado Académico Multi-Grado</p>
+                </div>
+            </div>
+            <button id="btnSincronizar" class="group bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 border border-slate-700 hover:border-blue-500 flex items-center gap-3">
+                <i class="fas fa-sync-alt group-hover:rotate-180 transition-transform duration-500"></i>
+                <span>Sincronizar Data</span>
+            </button>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Panel de Control (Izquierda) -->
+            <div class="lg:col-span-3 space-y-6">
+                <div class="glass-panel p-5 rounded-2xl space-y-5 sticky top-4">
+                    <div class="border-b border-slate-700/50 pb-2 mb-2">
+                        <h2 class="text-white font-semibold flex items-center gap-2">
+                            <i class="fas fa-sliders-h text-blue-400 text-sm"></i> Filtros
+                        </h2>
+                    </div>
+
+                    <!-- Selector de Grados -->
+                    <div>
+                        <label class="flex justify-between text-[11px] font-bold text-blue-300 uppercase mb-2 tracking-widest">
+                            <span>Grados</span>
+                            <span class="text-slate-500 text-[10px] normal-case opacity-70">(Ctrl + Click)</span>
+                        </label>
+                        <select id="selectGrado" multiple class="w-full bg-slate-900/50 border border-slate-700 rounded-xl p-2 text-sm text-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition-all custom-scrollbar hover:border-slate-600"></select>
+                    </div>
+
+                    <!-- Selector de Bimestre -->
+                    <div>
+                        <label class="block text-[11px] font-bold text-blue-300 uppercase mb-2 tracking-widest">Periodo</label>
+                        <div class="relative">
+                            <select id="selectBimestre" class="appearance-none w-full bg-slate-900/50 border border-slate-700 rounded-xl p-3 text-sm text-white outline-none focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer">
+                                <option value="1 BIM">1er Bimestre</option>
+                                <option value="2 BIM">2do Bimestre</option>
+                                <option value="3 BIM">3er Bimestre</option>
+                                <option value="4 BIM">4to Bimestre</option>
+                                <option value="5 BIM">5to Bimestre</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 space-y-3">
+                        <button id="btnGenerarVista" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-blue-900/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2">
+                            <i class="fas fa-list-ol"></i> Generar Tabla
+                        </button>
+                        <button id="btnGenerarPDF" class="w-full bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white border border-slate-700 hover:border-emerald-500 py-3.5 rounded-xl font-bold transition-all active:scale-[0.98] flex justify-center items-center gap-2">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Resultados (Derecha) -->
+            <div class="lg:col-span-9 glass-panel rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[80vh] lg:h-auto min-h-[500px]">
+                <div class="p-5 bg-slate-800/80 backdrop-blur-sm flex justify-between items-center border-b border-slate-700">
+                    <h3 id="labelEstado" class="text-white font-bold text-sm uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                        Esperando configuración...
+                    </h3>
+                    <div class="text-xs text-slate-500 font-mono hidden md:block">Sistema de Ranking v2.1</div>
+                </div>
+                
+                <div class="flex-1 overflow-auto custom-scrollbar relative">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400 font-bold sticky top-0 z-10 backdrop-blur-md">
+                            <tr>
+                                <th class="px-6 py-4 text-center w-16">#</th>
+                                <th class="px-6 py-4">Alumno</th>
+                                <th class="px-6 py-4">Grado</th>
+                                <th class="px-6 py-4 text-center">Promedio</th>
+                                <th class="px-6 py-4 text-center w-24">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaRanking" class="divide-y divide-slate-800">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Estado Vacío -->
+                    <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-slate-600 pointer-events-none">
+                        <i class="fas fa-inbox text-5xl mb-4 opacity-20"></i>
+                        <p class="text-sm opacity-50">Selecciona grados y genera el ranking</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loader -->
+    <div id="loader" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center transition-all duration-300">
+        <div class="relative">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <i class="fas fa-circle-notch text-blue-500 text-xs animate-pulse"></i>
+            </div>
+        </div>
+        <p id="loaderMsg" class="mt-6 text-blue-100 font-medium text-sm bg-slate-800 px-4 py-2 rounded-full border border-slate-700 shadow-xl"></p>
+    </div>
+    <script>
+        // EL GUARDIÁN
+        function checkAuth() {
+            if (localStorage.getItem('iptce_pro_session') !== 'true') {
+                window.location.replace('index.html');
+                return;
+            }
+            // Si es válido, mostrar el contenedor
+            const container = document.getElementById('main-container');
+            if (container) {
+                container.classList.add('visible');
+            }
+        }
+
+        window.addEventListener('load', () => {
+            checkAuth();
+            lucide.createIcons();
+        });
+    </script>
+
+    <script src="script6.js"></script>
+</body>
+</html>
